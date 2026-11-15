@@ -5,6 +5,8 @@ pipelines:
     - step:
         name: Test
         script:
+          - export UV_INDEX_BITBUCKET_USERNAME="${BITBUCKET_PACKAGES_USERNAME}"
+          - export UV_INDEX_BITBUCKET_PASSWORD="${BITBUCKET_PACKAGES_TOKEN}"
           - uv sync --dev
           - uv run pytest -q
 
