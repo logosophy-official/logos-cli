@@ -1,45 +1,158 @@
-**Edit a file, create a new file, and clone from Bitbucket in under 2 minutes**
+# logos-cli
 
-When you're done, you can delete the content in this README and update the file with details for others getting started with your repository.
+CLI genérico em Python construído sobre o **logos-cdi**, um container de injeção de
+dependência (CDI) hierárquico. O pacote `logos-cli` é o *motor*: ele descobre e
+executa comandos registrados como recursos CDI (`cli.command:<nome>`) em qualquer
+aplicação Python que exponha uma variável `app`.
 
-*We recommend that you open this README in another tab as you perform the tasks below. You can [watch our video](https://youtu.be/0ocf7u76WSo) for a full demo of all the steps in this tutorial. Open the video in a new tab to avoid leaving Bitbucket.*
+## Instalação
 
----
+Como biblioteca, no seu projeto (requer Python >= 3.14):
 
-## Edit a file
+```bash
+uv add logos-cli
+# ou
+pip install logos-cli
+```
 
-You’ll start by editing this README file to learn how to edit a file in Bitbucket.
+Isso instala o comando `logos` no ambiente do projeto consumidor.
 
-1. Click **Source** on the left side.
-2. Click the README.md link from the list of files.
-3. Click the **Edit** button.
-4. Delete the following text: *Delete this line to make a change to the README from Bitbucket.*
-5. After making your change, click **Commit** and then **Commit** again in the dialog. The commit page will open and you’ll see the change you just made.
-6. Go back to the **Source** page.
+> A dependência `logos-cdi` vem do index privado
+> `https://pypi.apkg.io/logos_cdi/simple` (configurado em `[tool.uv.sources]`
+> deste `pyproject.toml`). Ao publicar publicamente, publique o `logos-cdi`
+> no PyPI ou mantenha esse index configurado no consumidor.
 
----
+Para desenvolver neste repositório:
 
-## Create a file
+```bash
+uv sync
+```
 
-Next, you’ll add a new file to this repository.
+## Uso
 
-1. Click the **New file** button at the top of the **Source** page.
-2. Give the file a filename of **contributors.txt**.
-3. Enter your name in the empty file space.
-4. Click **Commit** and then **Commit** again in the dialog.
-5. Go back to the **Source** page.
+```bash
+logos <comando> [argumentos]
+```
 
-Before you move on, go ahead and explore the repository. You've already seen the **Source** page, but check out the **Commits**, **Branches**, and **Settings** pages.
+O comando `logos` carrega a aplicação apontada pela variável de ambiente
+`LOGOS_APP_URL` no formato `modulo:variavel` (padrão: `main:app`), obtém a variável
+`app` (uma `logos_cdi.application.Application`) e executa `app.get('cli.command').execute()`.
 
----
+```bash
+# usa o exemplo incluído neste repositório (examples/)
+PYTHONPATH=examples logos hello --name Elielton
+# Hello, Elielton
 
-## Clone a repository
+# aponta para a aplicação do seu próprio projeto
+LOGOS_APP_URL=meu_projeto.main:app logos meu_comando --flag
+```
 
-Use these steps to clone from SourceTree, our client for using the repository command-line free. Cloning allows you to work on your files locally. If you don't yet have SourceTree, [download and install first](https://www.sourcetreeapp.com/). If you prefer to clone from the command line, see [Clone a repository](https://confluence.atlassian.com/x/4whODQ).
+O módulo indicado em `LOGOS_APP_URL` precisa estar importável (instalado ou no
+`PYTHONPATH`), como em qualquer CLI de application (`flask --app`, etc.):
 
-1. You’ll see the clone button under the **Source** heading. Click that button.
-2. Now click **Check out in SourceTree**. You may need to create a SourceTree account or log in.
-3. When you see the **Clone New** dialog in SourceTree, update the destination path and name if you’d like to and then click **Clone**.
-4. Open the directory you just created to see your repository’s files.
+```bash
+PYTHONPATH=. LOGOS_APP_URL=meu_app:app logos meu_comando
+```
 
-Now that you're more familiar with your Bitbucket repository, go ahead and add a new file locally. You can [push your change back to Bitbucket with SourceTree](https://confluence.atlassian.com/x/iqyBMg), or you can [add, commit,](https://confluence.atlassian.com/x/8QhODQ) and [push from the command line](https://confluence.atlassian.com/x/NQ0zDQ).
+Sem subcomando, o argparse reporta erro (`the following arguments are required: command`).
+`logos --help` lista todos os subcomandos descobertos.
+
+## Arquitetura
+
+```
+logos (entry point: logos_cli.management:main)
+  → management.main()
+      → LOGOS_APP_URL (ex: "main:app") → import_module + getattr → app
+        → app.get('cli.command').execute()
+          → DelegatorCommand (argparse com subparsers)
+              → commands: Group(r'^cli\.command\:(?P<name>.*)')  ← descobre todos os cli.command:*
+                  → AbstractCommand.execute() do comando escolhido
+```
+
+### Componentes
+
+| Arquivo | Papel |
+|---------|-------|
+| `src/logos_cli/management.py` | Entry point `logos`. Resolve `LOGOS_APP_URL` e chama `app.get('cli.command').execute()` |
+| `src/logos_cli/__init__.py` | `CLIModule`: registra no container CDI o parser (`cli.argument_parser`), a classe do delegador e o `cli.command` (delegador com o `Group` de comandos) |
+| `src/logos_cli/delegator.py` | `DelegatorCommand`: cria um subparser do argparse por comando e delega a execução ao comando selecionado |
+| `src/logos_cli/abstract.py` | `AbstractCommand`: base dos comandos — `define_arguments(parser)` + `arguments` (parse do argv) + `execute()` abstrato |
+| `examples/main.py` + `examples/example.py` | Exemplo de consumidor: `ExampleModule` registra `cli.command:hello` e `main.py` expõe a variável `app` (não é empacotado na lib) |
+
+### Como adicionar um comando na sua aplicação
+
+Crie um módulo CDI que registre o comando como `cli.command:<nome>`:
+
+```python
+from argparse import ArgumentParser
+from logos_cdi.abstract import AbstractContext
+from logos_cdi.application import AbstractModule
+from logos_cdi.container import Container
+from logos_cdi.resources import Service
+from logos_cli.abstract import AbstractCommand
+
+
+class PingCommand(AbstractCommand):
+    def define_arguments(self, argument_parser: ArgumentParser) -> None:
+        argument_parser.add_argument('--target', default='pong')
+        super().define_arguments(argument_parser)
+
+    def execute(self):
+        print(f'ping:{self.arguments.target}')
+
+
+class MeuModule(AbstractModule):
+    def define_context(self, context: AbstractContext) -> AbstractContext:
+        return context.nested(Container({
+            'cli.command:ping': Service('meu_projeto.comandos.PingCommand', {}),
+        }))
+```
+
+E exponha a aplicação:
+
+```python
+# meu_projeto/main.py
+from logos_cdi.application import Application
+from logos_cli import CLIModule
+from meu_projeto.comandos import MeuModule
+
+app = Application(modules=[CLIModule(), MeuModule()])
+```
+
+```bash
+LOGOS_APP_URL=meu_projeto.main:app logos ping --target teste
+# ping:teste
+```
+
+Não é preciso alterar o delegador: o `Group(r'^cli\.command\:(?P<name>.*)')` varre
+o contexto (e os pais) e agrupa automaticamente todos os recursos que casam com o padrão.
+
+## Desenvolvimento
+
+```bash
+uv run pytest          # roda a suíte de testes (tests/)
+uv run pytest -v       # verboso
+```
+
+A suíte cobre `AbstractCommand`, `DelegatorCommand`, o `CLIModule`/container CDI,
+`management.main()` (incl. `LOGOS_APP_URL`), o exemplo `hello` e testes end-to-end
+via subprocess.
+
+## Estrutura
+
+```
+src/
+└── logos_cli/               # o pacote instalável (somente isto vai para o wheel)
+    ├── __init__.py          # CLIModule + __version__
+    ├── management.py        # entry point `logos`
+    ├── abstract.py          # AbstractCommand
+    └── delegator.py         # DelegatorCommand
+examples/                    # exemplo de consumidor (não empacotado)
+tests/                       # suíte pytest
+```
+
+## Dependências
+
+- [`logos-cdi`](https://pypi.apkg.io/logos_cdi/simple) — container CDI hierárquico
+  (Application, módulos, contextos aninhados, `Service`/`Parameter`/`Reference`/`Group`)
+- Python >= 3.14, gerenciado com `uv`

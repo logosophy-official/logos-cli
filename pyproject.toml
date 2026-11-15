@@ -1,0 +1,43 @@
+[project]
+name = "logos-cli"
+version = "0.1.0"
+description = "Generic CDI-based command-line interface engine: discovers and runs cli.command:* resources from any logos-cdi Application"
+readme = "README.md"
+requires-python = ">=3.14"
+keywords = ["cli", "cdi", "dependency-injection", "argparse", "command-line"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = [
+    "logos-cdi>=0.1.0",
+]
+
+[project.urls]
+Repository = "https://bitbucket.org/logos_cdi/logos_cli"
+
+[project.scripts]
+logos = "logos_cli.management:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+logos-cdi = { index = "bitbucket" }
+
+[[tool.uv.index]]
+name = "bitbucket"
+url = "https://pypi.apkg.io/logos_cdi/simple"
+explicit = true
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
