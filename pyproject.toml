@@ -32,6 +32,7 @@ logos-cdi = { index = "bitbucket" }
 [[tool.uv.index]]
 name = "bitbucket"
 url = "https://pypi.apkg.io/logos_cdi/simple"
+publish-url = "https://pypi.apkg.io/logos_cdi"
 explicit = true
 
 [dependency-groups]
