@@ -13,10 +13,11 @@ class CLIModule(AbstractModule):
 
     def define_context(self, context: AbstractContext) -> AbstractContext:
         return context.nested(Container({
+            'ui': Service('logos_cli.ui.Ui', {}),
             'cli.argument_parser': Service('argparse.ArgumentParser', {}),
             'cli.command_delegator.class': Class('logos_cli.delegator.DelegatorCommand'),
             'cli.command': Service(Reference('cli.command_delegator.class'), {
                 'argument_parser': Reference('cli.argument_parser'),
-                'commands': Group(r'^cli\.command\:(?P<name>.*)')
+                'commands': Group(r'^cli\.command\:(?P<name>[^:]+)$')
             })
         }))

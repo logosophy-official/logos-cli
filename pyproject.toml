@@ -1,10 +1,10 @@
 [project]
 name = "logos-cli"
 version = "0.1.0"
-description = "Generic CDI-based command-line interface engine: discovers and runs cli.command:* resources from any logos-cdi Application"
+description = "CDI-based CLI engine with distributed cluster mode (PM2-like): remote commands, daemons and cron schedules coordinated by Redis"
 readme = "README.md"
 requires-python = ">=3.14"
-keywords = ["cli", "cdi", "dependency-injection", "argparse", "command-line"]
+keywords = ["cli", "cdi", "dependency-injection", "argparse", "command-line", "cluster", "pm2", "redis", "daemon", "cron"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
@@ -14,6 +14,13 @@ classifiers = [
 ]
 dependencies = [
     "logos-cdi>=0.1.0",
+    "rich>=13.0.0",
+]
+
+[project.optional-dependencies]
+cluster = [
+    "redis>=5.0.0",
+    "croniter>=2.0.0",
 ]
 
 [project.urls]
@@ -38,6 +45,7 @@ explicit = true
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "croniter>=2.0.0",
 ]
 
 [tool.pytest.ini_options]
