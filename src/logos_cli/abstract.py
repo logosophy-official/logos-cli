@@ -2,7 +2,6 @@ from abc import ABC, abstractmethod
 from argparse import ArgumentParser
 
 
-
 class AbstractCommand(ABC):
 
     def define_arguments(self, argument_parser: ArgumentParser) -> None:

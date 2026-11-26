@@ -42,7 +42,9 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "logos-cdi", specifier = ">=0.1.0", index = "https://pypi.apkg.io/logos_cdi/simple" }]
+requires-dist = [
+    { name = "logos-cdi", specifier = ">=0.1.0", index = "https://pypi.apkg.io/logos_cdi/simple" },
+]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.2.0" }]

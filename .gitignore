@@ -22,3 +22,6 @@ htmlcov/
 # SO
 .DS_Store
 Thumbs.db
+
+# Banco SQLite local dos testes do main.py
+*.db

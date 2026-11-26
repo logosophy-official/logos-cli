@@ -1,12 +1,8 @@
-from importlib.metadata import version as _pkg_version
-
 from logos_cdi.abstract import AbstractContext
 from logos_cdi.application import AbstractModule
 from logos_cdi.container import Container
 from logos_cdi.resources import Service
 from logos_cdi.references import Reference, Group, Class
-
-__version__ = _pkg_version('logos-cli')
 
 
 class CLIModule(AbstractModule):

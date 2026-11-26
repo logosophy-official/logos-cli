@@ -19,3 +19,4 @@ class DelegatorCommand(AbstractCommand):
 
     def execute(self):
         return self.commands[self.arguments.command].execute()
+
