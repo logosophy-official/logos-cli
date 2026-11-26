@@ -2,7 +2,7 @@ import sys
 
 import pytest
 
-from logos_cli.management import main
+from logos_cli.management import ApplicationNotFound, main
 
 
 def test_main_loads_app_from_env_url(capsys, monkeypatch):
@@ -21,13 +21,13 @@ def test_main_uses_default_main_app_when_env_missing(capsys, monkeypatch):
 
 def test_main_raises_for_unknown_module(monkeypatch):
     monkeypatch.setenv('LOGOS_APP_URL', 'nao_existe:app')
-    with pytest.raises(ModuleNotFoundError):
+    with pytest.raises(ApplicationNotFound):
         main()
 
 
 def test_main_raises_for_missing_attribute(monkeypatch):
     monkeypatch.setenv('LOGOS_APP_URL', 'fake_app:nao_existe')
-    with pytest.raises(AttributeError):
+    with pytest.raises(ApplicationNotFound):
         main()
 
 

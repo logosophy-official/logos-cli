@@ -17,10 +17,11 @@ pip install logos-cli
 
 Isso instala o comando `logos` no ambiente do projeto consumidor.
 
-> A dependência `logos-cdi` vem do index privado
-> `https://pypi.apkg.io/logos_cdi/simple` (configurado em `[tool.uv.sources]`
-> deste `pyproject.toml`). Ao publicar publicamente, publique o `logos-cdi`
-> no PyPI ou mantenha esse index configurado no consumidor.
+> A dependência `logos-cdi` vem do index privado do Gemfury
+> `https://pypi.fury.io/logosophy/` (configurado em `[tool.uv.sources]`
+> deste `pyproject.toml`). Consumidores precisam de um token de acesso
+> (ex.: `UV_INDEX_FURY_USERNAME=<token>` com senha vazia) ou do index
+> configurado com as credenciais.
 
 Para desenvolver neste repositório:
 
@@ -153,6 +154,6 @@ tests/                       # suíte pytest
 
 ## Dependências
 
-- [`logos-cdi`](https://pypi.apkg.io/logos_cdi/simple) — container CDI hierárquico
+- [`logos-cdi`](https://pypi.fury.io/logosophy/) — container CDI hierárquico (index privado Gemfury)
   (Application, módulos, contextos aninhados, `Service`/`Parameter`/`Reference`/`Group`)
 - Python >= 3.14, gerenciado com `uv`

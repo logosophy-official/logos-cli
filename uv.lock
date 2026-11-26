@@ -23,9 +23,9 @@ wheels = [
 [[package]]
 name = "logos-cdi"
 version = "0.1.0"
-source = { registry = "https://pypi.apkg.io/logos_cdi/simple" }
+source = { registry = "https://pypi.fury.io/logosophy/" }
 wheels = [
-    { url = "https://pypi.apkg.io/logos_cdi/files/logos-cdi/d4bd825a-24c5-440d-b4a4-110c4bb28a34/logos_cdi-0.1.0-py3-none-any.whl", hash = "sha256:092a1541215d6e9e128a92fde54b29481f960c8902b547da630f3cc3a28390b2" },
+    { url = "https://pypi.fury.io/logosophy/-/ver_M9KZA/logos_cdi-0.1.0-py3-none-any.whl", hash = "sha256:e7047019c0a2712af4af94e8c602c3af9e62cffaace438c93d5ef1509e687754" },
 ]
 
 [[package]]
@@ -42,9 +42,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [
-    { name = "logos-cdi", specifier = ">=0.1.0", index = "https://pypi.apkg.io/logos_cdi/simple" },
-]
+requires-dist = [{ name = "logos-cdi", specifier = ">=0.1.0", index = "https://pypi.fury.io/logosophy/" }]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.2.0" }]

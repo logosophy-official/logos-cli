@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://bitbucket.org/logos_cdi/logos_cli"
+Repository = "https://github.com/logosophy/logos_cli"
 
 [project.scripts]
 logos = "logos_cli.management:main"
@@ -27,12 +27,12 @@ requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv.sources]
-logos-cdi = { index = "bitbucket" }
+logos-cdi = { index = "fury" }
 
 [[tool.uv.index]]
-name = "bitbucket"
-url = "https://pypi.apkg.io/logos_cdi/simple"
-publish-url = "https://pypi.apkg.io/logos_cdi"
+name = "fury"
+url = "https://pypi.fury.io/logosophy/"
+publish-url = "https://push.fury.io/logosophy/"
 explicit = true
 
 [dependency-groups]
