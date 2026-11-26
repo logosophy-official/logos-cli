@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v7
       - name: Install dependencies
         env:
-          UV_INDEX_FURY_USERNAME: ${{ secrets.FURY_TOKEN }}
+          UV_INDEX_FURY_USERNAME: ${{ secrets.FURY_READ_TOKEN }}
           UV_INDEX_FURY_PASSWORD: ''
         run: uv sync --dev
       - name: Run tests
