@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.vibe/skills/
 venv/
 .env
 
@@ -22,6 +23,9 @@ htmlcov/
 # SO
 .DS_Store
 Thumbs.db
-
+main.py
 # Banco SQLite local dos testes do main.py
 *.db
+
+# Skills coletadas no projeto (logos collect:skills) — não commitar
+.vibe/
