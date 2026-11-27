@@ -27,5 +27,5 @@ main.py
 # Banco SQLite local dos testes do main.py
 *.db
 
-# Skills coletadas no projeto (logos collect:skills) — não commitar
-.vibe/
+# Skills coletadas (logos collect:skills) — não commitar; .vibe/config.toml é commitado
+.vibe/skills/

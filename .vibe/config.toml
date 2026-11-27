@@ -1,1 +1,1 @@
-skill_paths = ["src/logos_cdi/skills"]
+skill_paths = [".vibe/skills"]
