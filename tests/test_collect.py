@@ -70,6 +70,19 @@ def test_collect_copies_skills_from_project_modules(tmp_path, capsys, monkeypatc
     assert 'minha-skill: instalado em' in out
 
 
+def test_collect_cron_skill_only_when_cron_module_registered(tmp_path, capsys, monkeypatch):
+    from logos_cli.cron import CronModule
+
+    run_collect(monkeypatch, tmp_path)
+    capsys.readouterr()
+    assert not (tmp_path / '.vibe' / 'skills' / 'logos-cli-cron').exists()
+
+    run_collect(monkeypatch, tmp_path, '--force', modules=[CLIModule(), CronModule()])
+    out = capsys.readouterr().out
+    assert (tmp_path / '.vibe' / 'skills' / 'logos-cli-cron' / 'SKILL.md').is_file()
+    assert 'cron:logos-cli-cron: instalado em' in out
+
+
 def test_collect_skips_existing_without_force(tmp_path, capsys, monkeypatch):
     run_collect(monkeypatch, tmp_path)
     capsys.readouterr()
