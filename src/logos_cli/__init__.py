@@ -14,5 +14,6 @@ class CLIModule(AbstractModule):
             'cli.command': Service(Reference('cli.command_delegator.class'), {
                 'argument_parser': Reference('cli.argument_parser'),
                 'commands': Group(r'^cli\.command\:(?P<name>.*)')
-            })
+            }),
+            'cli.command:skills': Service('logos_cli.skills.SkillsCommand', {})
         }))
