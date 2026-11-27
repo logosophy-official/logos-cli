@@ -27,10 +27,10 @@ def test_cli_command_is_delegator_command():
     assert isinstance(app.get('cli.command'), DelegatorCommand)
 
 
-def test_delegator_has_only_builtin_skills_command_without_command_resources():
+def test_delegator_has_only_builtin_collect_skills_command_without_command_resources():
     app = make_app()
     delegator = app.get('cli.command')
-    assert set(delegator.commands.keys()) == {'skills'}
+    assert set(delegator.commands.keys()) == {'collect:skills'}
 
 
 def test_group_discovers_registered_commands():
@@ -38,5 +38,5 @@ def test_group_discovers_registered_commands():
 
     app = make_app(modules=[CLIModule(), FakeModule()])
     delegator = app.get('cli.command')
-    assert set(delegator.commands.keys()) == {'ping', 'skills'}
+    assert set(delegator.commands.keys()) == {'ping', 'collect:skills'}
     assert 'ping' in delegator.commands

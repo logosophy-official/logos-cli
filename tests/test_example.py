@@ -15,7 +15,7 @@ def test_example_module_registers_hello_command():
     app = make_app()
     delegator = app.get('cli.command')
     assert isinstance(delegator, DelegatorCommand)
-    assert set(delegator.commands.keys()) == {'hello', 'skills'}
+    assert set(delegator.commands.keys()) == {'hello', 'collect:skills'}
     assert isinstance(delegator.commands['hello'], HelloCommand)
 
 
