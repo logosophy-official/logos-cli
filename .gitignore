@@ -2,7 +2,6 @@
 __pycache__/
 *.py[cod]
 .venv/
-.vibe/skills/
 venv/
 .env
 
@@ -23,9 +22,9 @@ htmlcov/
 # SO
 .DS_Store
 Thumbs.db
-main.py
+
 # Banco SQLite local dos testes do main.py
 *.db
 
-# Skills coletadas (logos collect:skills) — não commitar; .vibe/config.toml é commitado
-.vibe/skills/
+# Skills coletadas (logos collect:skills) para .agents/skills/ — não commitar
+.agents/skills/

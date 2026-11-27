@@ -1,1 +1,1 @@
-skill_paths = [".vibe/skills"]
+# Skills em .agents/skills/ sao descobertas automaticamente (padrao aberto agentskills.io)

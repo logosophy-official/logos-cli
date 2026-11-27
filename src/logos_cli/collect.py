@@ -32,14 +32,14 @@ class CollectSkillsCommand(AbstractCommand):
     """Coleta skills empacotadas nos módulos da aplicação e no logos-cdi
     (padrão <dirname>/skills/<slug>/SKILL.md) e copia para
     <raiz do projeto>/<target>/<slug>/, para as IAs do projeto descobrirem
-    (por padrão .vibe/skills)."""
+    (por padrão .agents/skills)."""
 
     def __init__(self, application: Application) -> None:
         super().__init__()
         self.application = application
 
     def define_arguments(self, argument_parser: ArgumentParser) -> None:
-        argument_parser.add_argument('--target', default='.vibe/skills')
+        argument_parser.add_argument('--target', default='.agents/skills')
         argument_parser.add_argument('--force', action='store_true')
         super().define_arguments(argument_parser)
 

@@ -43,7 +43,7 @@ def test_collect_skills_command_is_registered():
 def test_collect_copies_skills_from_logos_cdi(tmp_path, capsys, monkeypatch):
     run_collect(monkeypatch, tmp_path)
     out = capsys.readouterr().out
-    target = tmp_path / '.vibe' / 'skills'
+    target = tmp_path / '.agents' / 'skills'
     logos_cdi_skills = Path(logos_cdi_dir()) / 'skills'
     found = [d for d in logos_cdi_skills.iterdir() if d.is_dir()]
     assert found, 'logos-cdi 0.3.0 deveria empacotar skills'
@@ -64,7 +64,7 @@ def test_collect_copies_skills_from_project_modules(tmp_path, capsys, monkeypatc
 
     run_collect(monkeypatch, tmp_path, modules=[CLIModule(), FakeSkillsModule()])
     out = capsys.readouterr().out
-    dest = tmp_path / '.vibe' / 'skills' / 'minha-skill' / 'SKILL.md'
+    dest = tmp_path / '.agents' / 'skills' / 'minha-skill' / 'SKILL.md'
     assert dest.is_file()
     assert dest.read_text(encoding='utf-8') == '# minha skill\n'
     assert 'minha-skill: instalado em' in out
@@ -75,11 +75,11 @@ def test_collect_cron_skill_only_when_cron_module_registered(tmp_path, capsys, m
 
     run_collect(monkeypatch, tmp_path)
     capsys.readouterr()
-    assert not (tmp_path / '.vibe' / 'skills' / 'logos-cli-cron').exists()
+    assert not (tmp_path / '.agents' / 'skills' / 'logos-cli-cron').exists()
 
     run_collect(monkeypatch, tmp_path, '--force', modules=[CLIModule(), CronModule()])
     out = capsys.readouterr().out
-    assert (tmp_path / '.vibe' / 'skills' / 'logos-cli-cron' / 'SKILL.md').is_file()
+    assert (tmp_path / '.agents' / 'skills' / 'logos-cli-cron' / 'SKILL.md').is_file()
     assert 'cron:logos-cli-cron: instalado em' in out
 
 

@@ -45,7 +45,7 @@ PYTHONPATH=examples logos hello --name Elielton
 # Hello, Elielton
 
 # coleta as skills dos módulos do projeto e do logos-cdi (IAs usam no projeto)
-logos collect:skills         # copia para <raiz do projeto>/.vibe/skills/
+logos collect:skills         # copia para <raiz do projeto>/.agents/skills/
 logos collect:skills --force # sobrescreve skills já existentes
 
 # aponta para a aplicação do seu próprio projeto
@@ -82,7 +82,7 @@ logos (entry point: logos_cli.management:main)
 | `src/logos_cli/__init__.py` | `CLIModule`: registra no container CDI o parser (`cli.argument_parser`), a classe do delegador e o `cli.command` (delegador com o `Group` de comandos) |
 | `src/logos_cli/delegator.py` | `DelegatorCommand`: cria um subparser do argparse por comando e delega a execução ao comando selecionado |
 | `src/logos_cli/abstract.py` | `AbstractCommand`: base dos comandos — `define_arguments(parser)` + `arguments` (parse do argv) + `execute()` abstrato |
-| `src/logos_cli/collect.py` | `CollectSkillsCommand` (`logos collect:skills`): coleta skills empacotadas nos módulos da aplicação e no `logos-cdi` (`<dirname>/skills/<slug>/`, via `module.dirname` do logos-cdi 0.3.0) e copia para `.vibe/skills/<slug>/` na raiz do projeto |
+| `src/logos_cli/collect.py` | `CollectSkillsCommand` (`logos collect:skills`): coleta skills empacotadas nos módulos da aplicação e no `logos-cdi` (`<dirname>/skills/<slug>/`, via `module.dirname` do logos-cdi 0.3.0) e copia para `.agents/skills/<slug>/` na raiz do projeto |
 | `examples/main.py` + `examples/example.py` | Exemplo de consumidor: `ExampleModule` registra `cli.command:hello` e `main.py` expõe a variável `app` (não é empacotado na lib) |
 
 ### Como adicionar um comando na sua aplicação
