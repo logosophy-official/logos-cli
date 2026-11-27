@@ -15,5 +15,7 @@ class CLIModule(AbstractModule):
                 'argument_parser': Reference('cli.argument_parser'),
                 'commands': Group(r'^cli\.command\:(?P<name>.*)')
             }),
-            'cli.command:collect:skills': Service('logos_cli.collect.CollectSkillsCommand', {})
+            'cli.command:collect:skills': Service('logos_cli.collect.CollectSkillsCommand', {
+                'application': Reference('application')
+            })
         }))

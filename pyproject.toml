@@ -1,6 +1,6 @@
 [project]
 name = "logos-cli"
-version = "0.1.0"
+version = "0.2.0"
 description = "Generic CDI-based command-line interface engine: discovers and runs cli.command:* resources from any logos-cdi Application"
 readme = "README.md"
 requires-python = ">=3.14"
@@ -13,7 +13,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries",
 ]
 dependencies = [
-    "logos-cdi>=0.2.0",
+    "logos-cdi>=0.3.0",
 ]
 
 [project.urls]
