@@ -48,6 +48,10 @@ PYTHONPATH=examples logos hello --name Elielton
 logos collect:skills         # copia para <raiz do projeto>/.agents/skills/
 logos collect:skills --force # sobrescreve skills já existentes
 
+# gera stubs de tipos (overloads de typed_get) para mypy/pyright
+logos types:stub             # escreve typed_resources.py na raiz do projeto
+logos types:stub --output meu_stubs.py
+
 # aponta para a aplicação do seu próprio projeto
 LOGOS_APP_URL=meu_projeto.main:app logos meu_comando --flag
 ```
@@ -83,6 +87,7 @@ logos (entry point: logos_cli.management:main)
 | `src/logos_cli/delegator.py` | `DelegatorCommand`: cria um subparser do argparse por comando e delega a execução ao comando selecionado |
 | `src/logos_cli/abstract.py` | `AbstractCommand`: base dos comandos — `define_arguments(parser)` + `arguments` (parse do argv) + `execute()` abstrato |
 | `src/logos_cli/collect.py` | `CollectSkillsCommand` (`logos collect:skills`): coleta skills empacotadas nos módulos da aplicação e no `logos-cdi` (`<dirname>/skills/<slug>/`, via `module.dirname` do logos-cdi 0.3.0) e copia para `.agents/skills/<slug>/` na raiz do projeto |
+| `src/logos_cli/stubs.py` | `GenerateStubsCommand` (`logos types:stub`): gera `typed_resources.py` com overloads `typed_get(application, name: Literal[...])` inferidos dos recursos CDI, para uso com mypy/pyright |
 | `examples/main.py` + `examples/example.py` | Exemplo de consumidor: `ExampleModule` registra `cli.command:hello` e `main.py` expõe a variável `app` (não é empacotado na lib) |
 
 ### Como adicionar um comando na sua aplicação
@@ -133,6 +138,25 @@ LOGOS_APP_URL=meu_projeto.main:app logos ping --target teste
 Não é preciso alterar o delegador: o `Group(r'^cli\.command\:(?P<name>.*)')` varre
 o contexto (e os pais) e agrupa automaticamente todos os recursos que casam com o padrão.
 
+## Stubs de tipos (mypy/pyright)
+
+`logos types:stub` inspeciona a aplicação e gera `typed_resources.py` com
+overloads de `typed_get`, permitindo checagem estática dos recursos do container:
+
+```python
+from typed_resources import typed_get
+
+command = typed_get(app, 'cli.command:hello')  # inferido como HelloCommand
+typed_get(app, 'nao.existe')                    # Literal inválido → erro no mypy
+```
+
+A inferência é estrutural (nada é instanciado): `Parameter` com valor literal
+(builtins), `Service` com classe (path string ou `Reference`), `Reference`
+para o tipo do recurso alvo, `CurrentContext` → `AbstractContext` e
+`Group` → `Mapping[str, Any]`. Referências aninhadas em `Parameter`,
+fábricas, `Method`/`Call`/`Decorated` e valores não-builtin viram `Any`.
+Rode o comando novamente após alterar os containers.
+
 ## Desenvolvimento
 
 ```bash
@@ -152,7 +176,8 @@ src/
     ├── __init__.py          # CLIModule + __version__
     ├── management.py        # entry point `logos`
     ├── abstract.py          # AbstractCommand
-    └── delegator.py         # DelegatorCommand
+    ├── delegator.py         # DelegatorCommand
+    └── stubs.py             # GenerateStubsCommand (logos types:stub)
 examples/                    # exemplo de consumidor (não empacotado)
 tests/                       # suíte pytest
 ```
