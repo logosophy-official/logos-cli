@@ -1,4 +1,5 @@
 from argparse import ArgumentParser
+from json import dumps
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -87,7 +88,7 @@ class StubGenerator:
         self.imports.setdefault('logos_cdi.application', set()).add('Application')
         types = self.types()
         lines = [
-            '# Gerado por \'logos types:stub\'. Não edite manualmente.',
+            '# Gerado por \'logos dev:types:stub\'. Não edite manualmente.',
             'from typing import Any, Literal, Mapping, overload',
             '',
         ]
@@ -123,3 +124,24 @@ class GenerateStubsCommand(AbstractCommand):
         output = Path(self.arguments.output)
         output.write_text(content, encoding='utf-8')
         print(f'stubs: {len(generator.types())} recursos -> {output}')
+
+
+class DumpTypesCommand(AbstractCommand):
+
+    def __init__(self, application: Application) -> None:
+        super().__init__()
+        self.application = application
+
+    def define_arguments(self, argument_parser: ArgumentParser) -> None:
+        argument_parser.add_argument('--output', default=None)
+        super().define_arguments(argument_parser)
+
+    def execute(self) -> None:
+        types = StubGenerator(self.application).types()
+        content = dumps({'resources': dict(types)}, indent=2, ensure_ascii=False)
+        if self.arguments.output is None:
+            print(content)
+            return
+        output = Path(self.arguments.output)
+        output.write_text(content + '\n', encoding='utf-8')
+        print(f'stubs: {len(types)} recursos -> {output}')

@@ -18,7 +18,10 @@ class CLIModule(AbstractModule):
             'cli.command:collect:skills': Service('logos_cli.collect.CollectSkillsCommand', {
                 'application': Reference('application')
             }),
-            'cli.command:types:stub': Service('logos_cli.stubs.GenerateStubsCommand', {
+            'cli.command:dev:types:stub': Service('logos_cli.stubs.GenerateStubsCommand', {
+                'application': Reference('application')
+            }),
+            'cli.command:dev:types:dump': Service('logos_cli.stubs.DumpTypesCommand', {
                 'application': Reference('application')
             })
         }))

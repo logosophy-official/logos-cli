@@ -48,9 +48,11 @@ PYTHONPATH=examples logos hello --name Elielton
 logos collect:skills         # copia para <raiz do projeto>/.agents/skills/
 logos collect:skills --force # sobrescreve skills já existentes
 
-# gera stubs de tipos (overloads de typed_get) para mypy/pyright
-logos types:stub             # escreve typed_resources.py na raiz do projeto
-logos types:stub --output meu_stubs.py
+# comandos de desenvolvimento (dev): tipos dos recursos do container
+logos dev:types:stub         # escreve typed_resources.py na raiz do projeto
+logos dev:types:stub --output meu_stubs.py
+logos dev:types:dump         # imprime JSON {recursos -> tipos} no stdout
+logos dev:types:dump --output types.json
 
 # aponta para a aplicação do seu próprio projeto
 LOGOS_APP_URL=meu_projeto.main:app logos meu_comando --flag
@@ -86,8 +88,8 @@ logos (entry point: logos_cli.management:main)
 | `src/logos_cli/__init__.py` | `CLIModule`: registra no container CDI o parser (`cli.argument_parser`), a classe do delegador e o `cli.command` (delegador com o `Group` de comandos) |
 | `src/logos_cli/delegator.py` | `DelegatorCommand`: cria um subparser do argparse por comando e delega a execução ao comando selecionado |
 | `src/logos_cli/abstract.py` | `AbstractCommand`: base dos comandos — `define_arguments(parser)` + `arguments` (parse do argv) + `execute()` abstrato |
-| `src/logos_cli/collect.py` | `CollectSkillsCommand` (`logos collect:skills`): coleta skills empacotadas nos módulos da aplicação e no `logos-cdi` (`<dirname>/skills/<slug>/`, via `module.dirname` do logos-cdi 0.3.0) e copia para `.agents/skills/<slug>/` na raiz do projeto |
-| `src/logos_cli/stubs.py` | `GenerateStubsCommand` (`logos types:stub`): gera `typed_resources.py` com overloads `typed_get(application, name: Literal[...])` inferidos dos recursos CDI, para uso com mypy/pyright |
+| `src/logos_cli/collect.py` | `CollectSkillsCommand` (`logos collect:skills`): coleta skills empacotadas nos módulos da aplicação e no `logos-cdi` e copia para `.agents/skills/<slug>/` na raiz do projeto |
+| `src/logos_cli/stubs.py` | `GenerateStubsCommand` (`logos dev:types:stub`): gera `typed_resources.py` com overloads `typed_get(application, name: Literal[...])` inferidos dos recursos CDI, para uso com mypy/pyright. `DumpTypesCommand` (`logos dev:types:dump`): exporta o mesmo mapeamento em JSON, para ferramentas externas (extensões de editor, LSP, diagnósticos) |
 | `examples/main.py` + `examples/example.py` | Exemplo de consumidor: `ExampleModule` registra `cli.command:hello` e `main.py` expõe a variável `app` (não é empacotado na lib) |
 
 ### Como adicionar um comando na sua aplicação
@@ -138,9 +140,14 @@ LOGOS_APP_URL=meu_projeto.main:app logos ping --target teste
 Não é preciso alterar o delegador: o `Group(r'^cli\.command\:(?P<name>.*)')` varre
 o contexto (e os pais) e agrupa automaticamente todos os recursos que casam com o padrão.
 
+### Comandos de desenvolvimento (prefixo `dev:`)
+
+Comandos de ferramenta (tipos, diagnósticos) usam o prefixo `dev:` para separar
+o namespace das ferramentas de desenvolvimento dos comandos da aplicação.
+
 ## Stubs de tipos (mypy/pyright)
 
-`logos types:stub` inspeciona a aplicação e gera `typed_resources.py` com
+`logos dev:types:stub` inspeciona a aplicação e gera `typed_resources.py` com
 overloads de `typed_get`, permitindo checagem estática dos recursos do container:
 
 ```python
@@ -155,7 +162,15 @@ A inferência é estrutural (nada é instanciado): `Parameter` com valor literal
 para o tipo do recurso alvo, `CurrentContext` → `AbstractContext` e
 `Group` → `Mapping[str, Any]`. Referências aninhadas em `Parameter`,
 fábricas, `Method`/`Call`/`Decorated` e valores não-builtin viram `Any`.
-Rode o comando novamente após alterar os containers.
+
+Recursos de contextos criados em runtime (`app.nested(...)` fora dos módulos
+declarados) não aparecem nos stubs: só a árvore estática é tipada. Rode o comando
+novamente após alterar os containers.
+
+`logos dev:types:dump` exporta o mesmo mapeamento como JSON
+(`{"resources": {"<nome>": "<tipo>"}}`), no stdout ou em `--output <arquivo>`.
+É a superfície destinada a ferramentas externas (extensões de editor, LSP,
+scripts de diagnóstico): um único motor de inferência, muitas superfícies de consumo.
 
 ## Desenvolvimento
 
@@ -177,7 +192,7 @@ src/
     ├── management.py        # entry point `logos`
     ├── abstract.py          # AbstractCommand
     ├── delegator.py         # DelegatorCommand
-    └── stubs.py             # GenerateStubsCommand (logos types:stub)
+    └── stubs.py             # GenerateStubsCommand + DumpTypesCommand (dev:types:*)
 examples/                    # exemplo de consumidor (não empacotado)
 tests/                       # suíte pytest
 ```
