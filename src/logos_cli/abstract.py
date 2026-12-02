@@ -9,7 +9,9 @@ class AbstractCommand(ABC):
 
     @property
     def arguments(self):
-        return getattr(self, '_parser', ArgumentParser()).parse_known_args()[0]
+        if not hasattr(self, '_parser'):
+            self.define_arguments(ArgumentParser())
+        return self._parser.parse_known_args()[0]
 
     @abstractmethod
     def execute(self): ...

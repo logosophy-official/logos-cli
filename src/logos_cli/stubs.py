@@ -23,11 +23,12 @@ class StubGenerator:
 
     def collect(self) -> Mapping[str, AbstractResource]:
         resources: dict = {}
-        context = self.application.get('context')
+        context = self.application._context
         while context is not None:
             for resource_name, resource in context.resources().items():
                 resources.setdefault(resource_name, resource)
             context = context.parent()
+        resources.setdefault('context', CurrentContext())
         return resources
 
     def class_type(self, klass: type) -> str:
