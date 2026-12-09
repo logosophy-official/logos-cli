@@ -13,7 +13,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries",
 ]
 dependencies = [
-    "logos-cdi>=0.3.0",
+    "logos-cdi>=0.7.0",
 ]
 
 [project.urls]
