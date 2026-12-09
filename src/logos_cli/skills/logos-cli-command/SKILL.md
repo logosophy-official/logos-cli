@@ -1,6 +1,6 @@
 ---
 name: logos-cli-command
-description: Load when creating a logos CLI command — extend AbstractCommand, define_arguments + execute, register as cli.command:<name> via Service in a CDI module, constructor injection through Service parameters.
+description: Load when creating a logos CLI command — extend AbstractCommand, define_arguments + execute, register as cli.command:<name> via ContextBuilder (add_service) in a CDI module, constructor injection through the service parameters.
 ---
 
 # logos-cli: criar comandos
@@ -41,23 +41,22 @@ class PingCommand(AbstractCommand):
 ```python
 from logos_cdi.abstract import AbstractContext
 from logos_cdi.application import AbstractModule
-from logos_cdi.container import Container
-from logos_cdi.resources import Service
+from logos_cdi.builder import ContextBuilder
 from logos_cdi.references import Reference
 
 
 class MeuModule(AbstractModule):
 
     def define_context(self, context: AbstractContext) -> AbstractContext:
-        return context.nested(Container({
-            'cli.command:ping': Service('meu_pacote.commands.PingCommand', {
+        return ContextBuilder(context) \
+            .add_service('cli.command:ping', 'meu_pacote.commands.PingCommand', {
                 'service': Reference('meu_servico'),   # injeção por nome de recurso
-            }),
-        }))
+            }) \
+            .build()
 ```
 
-- O segundo argumento do `Service` é o dicionário de parâmetros do
-  construtor; use `Reference('nome.do.recurso')` para injetar outros recursos.
+- O dicionário de parâmetros do `add_service` vai para o construtor; use
+  `Reference('nome.do.recurso')` para injetar outros recursos.
 - O comando aparece no `logos --help` e roda com `logos ping --target x`.
 
 ## Testes

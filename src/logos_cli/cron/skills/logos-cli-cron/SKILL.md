@@ -20,12 +20,13 @@ app = Application(modules=[CLIModule(), CronModule()])
 Registre um recurso `cron.executor:<tipo>` implementando `AbstractCronExecutor`:
 
 ```python
-from logos_cdi.container import Container
-from logos_cdi.resources import Service
+from logos_cdi.builder import ContextBuilder
 from logos_cli.cron.abstract import AbstractCronExecutor
 
-# no define_context do seu módulo:
-'cron.executor:backup': Service('meu_pacote.cron.BackupExecutor', {}),
+# no define_context do seu módulo (padrão ContextBuilder do logos-cdi 0.7+):
+return ContextBuilder(context) \
+    .add_service('cron.executor:backup', 'meu_pacote.cron.BackupExecutor') \
+    .build()
 ```
 
 `AbstractCronExecutor` exige `validate(configuration) -> dict[str, list[str]] | bool`
@@ -56,6 +57,25 @@ logos cron:remove --name backup-diario
 ```
 
 - Repositório padrão: `cron.sqlite_repository` (`SQLiteCronRepository`,
-  arquivo `./crons.sqlite`, WAL + `BEGIN IMMEDIATE`). O upsert
-  `create_or_update` recalcula `next_execution` quando a notação muda e
-  preserva os demais campos quando só o status muda.
+  arquivo `./crons.sqlite` resolvido contra a raiz do projeto, WAL +
+  `BEGIN IMMEDIATE`). O upsert `create_or_update` recalcula
+  `next_execution` quando a notação muda (ou quando o status volta a
+  `'waiting'`) e preserva os demais campos quando só o status muda.
+
+## Ciclo de status (tabela compartilhada entre N executores)
+
+```
+waiting -> processing -> waiting (sucesso) | errored (falha, reagendado e retentado)
+stopped | removed (fora da execução; reactivate volta a waiting com next_execution recalculado)
+```
+
+- O claim (`find_to_process`) é atômico (`UPDATE ... RETURNING` dentro de
+  `BEGIN IMMEDIATE`): N servidores/processos rodando `cron:executor` nunca
+  pegam o mesmo cron.
+- Execução travada em `processing` (processo morto no meio) é reclamada
+  após `processing_timeout` (padrão 30 min, coluna `claimed_at`).
+- Para compartilhar a tabela entre servidores de verdade (não só
+  processos da mesma máquina), implemente `AbstractCronRepository` (ex.:
+  Postgres com `UPDATE ... RETURNING`) e passe a referência no
+  `CronModule(cron_repository_reference='cron.pg_repository')`; os
+  comandos continuam idênticos.
