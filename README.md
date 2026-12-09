@@ -79,10 +79,11 @@ logos (entry point: logos_cli.management:main)
 | Arquivo | Papel |
 |---------|-------|
 | `src/logos_cli/management.py` | Entry point `logos`. Resolve `LOGOS_APP_URL` e chama `app.get('cli.command').execute()` |
-| `src/logos_cli/__init__.py` | `CLIModule`: registra no container CDI o parser (`cli.argument_parser`), a classe do delegador e o `cli.command` (delegador com o `Group` de comandos) |
+| `src/logos_cli/__init__.py` | `CLIModule`: registra no container CDI (via `ContextBuilder`) o parser (`cli.argument_parser`), a classe do delegador e o `cli.command` (delegador com o `Group` de comandos) |
 | `src/logos_cli/delegator.py` | `DelegatorCommand`: cria um subparser do argparse por comando e delega a execução ao comando selecionado |
 | `src/logos_cli/abstract.py` | `AbstractCommand`: base dos comandos — `define_arguments(parser)` + `arguments` (parse do argv) + `execute()` abstrato |
-| `src/logos_cli/collect.py` | `CollectSkillsCommand` (`logos collect:skills`): coleta skills empacotadas nos módulos da aplicação e no `logos-cdi` (`<dirname>/skills/<slug>/`, via `module.dirname` do logos-cdi 0.3.0) e copia para `.agents/skills/<slug>/` na raiz do projeto |
+| `src/logos_cli/collect.py` | `CollectSkillsCommand` (`logos collect:skills`): coleta skills empacotadas nos módulos da aplicação e no `logos-cdi` (`<dirname>/skills/<slug>/`, via `module.dirname`) e copia para `.agents/skills/<slug>/` na raiz do projeto |
+| `src/logos_cli/cron/` | `CronModule` (opcional): agendador cron em SQLite — parser de notação, cálculo de próxima execução, repositório concorrente (WAL) e comandos `cron:register`, `cron:executor`, `cron:stop`, `cron:remove`, `cron:reactivate`; executores são registrados como `cron.executor:<tipo>` |
 | `examples/main.py` + `examples/example.py` | Exemplo de consumidor: `ExampleModule` registra `cli.command:hello` e `main.py` expõe a variável `app` (não é empacotado na lib) |
 
 ### Como adicionar um comando na sua aplicação
@@ -148,10 +149,13 @@ via subprocess.
 ```
 src/
 └── logos_cli/               # o pacote instalável (somente isto vai para o wheel)
-    ├── __init__.py          # CLIModule + __version__
+    ├── __init__.py          # CLIModule (ContextBuilder)
     ├── management.py        # entry point `logos`
     ├── abstract.py          # AbstractCommand
-    └── delegator.py         # DelegatorCommand
+    ├── delegator.py         # DelegatorCommand
+    ├── collect.py           # collect:skills
+    ├── skills/              # skills empacotadas (command, app, collect-skills)
+    └── cron/                # CronModule: agendador em SQLite (opcional)
 examples/                    # exemplo de consumidor (não empacotado)
 tests/                       # suíte pytest
 ```
@@ -159,5 +163,6 @@ tests/                       # suíte pytest
 ## Dependências
 
 - [`logos-cdi`](https://pypi.fury.io/logosophy/) — container CDI hierárquico (index privado Gemfury)
-  (Application, módulos, contextos aninhados, `Service`/`Parameter`/`Reference`/`Group`)
+  (Application, módulos, contextos aninhados, `Service`/`Parameter`/`Reference`/`Group`,
+  `ContextBuilder` no `define_context` — padrão recomendado desde o logos-cdi 0.7)
 - Python >= 3.14, gerenciado com `uv`

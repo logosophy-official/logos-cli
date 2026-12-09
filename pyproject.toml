@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/logosophy/logos_cli"
+Repository = "https://github.com/logosophy/logos-cli"
 
 [project.scripts]
 logos = "logos_cli.management:main"

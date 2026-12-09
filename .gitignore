@@ -28,3 +28,6 @@ Thumbs.db
 
 # Skills coletadas (logos collect:skills) para .agents/skills/ — não commitar
 .agents/skills/
+
+# Banco SQLite do cron (cron.sqlite_repository)
+*.sqlite
