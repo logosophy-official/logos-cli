@@ -20,12 +20,13 @@ app = Application(modules=[CLIModule(), CronModule()])
 Registre um recurso `cron.executor:<tipo>` implementando `AbstractCronExecutor`:
 
 ```python
-from logos_cdi.container import Container
-from logos_cdi.resources import Service
+from logos_cdi.builder import ContextBuilder
 from logos_cli.cron.abstract import AbstractCronExecutor
 
-# no define_context do seu módulo:
-'cron.executor:backup': Service('meu_pacote.cron.BackupExecutor', {}),
+# no define_context do seu módulo (padrão ContextBuilder do logos-cdi 0.7+):
+return ContextBuilder(context) \
+    .add_service('cron.executor:backup', 'meu_pacote.cron.BackupExecutor') \
+    .build()
 ```
 
 `AbstractCronExecutor` exige `validate(configuration) -> dict[str, list[str]] | bool`

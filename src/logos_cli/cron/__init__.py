@@ -1,9 +1,8 @@
 from logos_cdi.abstract import AbstractContext
 from logos_cdi.application import AbstractModule
+from logos_cdi.builder import ContextBuilder
 from logos_cdi.error import ResourceNotFoundException
-from logos_cdi.resources import Service
-from logos_cdi.references import Group, Reference
-from logos_cdi.container import Container
+from logos_cdi.references import Reference
 
 
 class CronModule(AbstractModule):
@@ -17,31 +16,31 @@ class CronModule(AbstractModule):
         if context.has(self.cron_repository_reference):
             raise ResourceNotFoundException(self.cron_repository_reference, context)
 
-        return context.nested(Container({
-            "cron_executors": Group(r'cron\.executor:(?P<name>.*)'),
-            'cron.sqlite_repository': Service('logos_cli.cron.repository.SQLiteCronRepository', {
-                "filename": './crons.sqlite',
-                "cron": Reference('cron')
-            }),
-            "cli.command:cron:executor": Service('logos_cli.cron.command.CronExecutorCommand', {
-                "executors": Reference('cron_executors'),
-                "repository": Reference(self.cron_repository_reference)
-            }),
-            "cli.command:cron:register": Service('logos_cli.cron.command.CronRegisterCommand', {
-                "executors": Reference('cron_executors'),
-                "repository": Reference(self.cron_repository_reference)
-            }),
-            "cli.command:cron:stop": Service('logos_cli.cron.command.CronStatusCommand', {
-                "repository": Reference(self.cron_repository_reference),
-                "status": 'stopped'
-            }),
-            "cli.command:cron:remove": Service('logos_cli.cron.command.CronStatusCommand', {
-                "repository": Reference(self.cron_repository_reference),
-                "status": 'removed'
-            }),
-            "cli.command:cron:reactivate": Service('logos_cli.cron.command.CronStatusCommand', {
-                "repository": Reference(self.cron_repository_reference),
-                "status": 'waiting'
-            }),
-            "cron": Service('logos_cli.cron.cron.Cron', {})
-        }))
+        return ContextBuilder(context) \
+            .add_group('cron_executors', r'cron\.executor:(?P<name>.*)') \
+            .add_service('cron.sqlite_repository', 'logos_cli.cron.repository.SQLiteCronRepository', {
+                'filename': './crons.sqlite',
+                'cron': Reference('cron')
+            }) \
+            .add_service('cli.command:cron:executor', 'logos_cli.cron.command.CronExecutorCommand', {
+                'executors': Reference('cron_executors'),
+                'repository': Reference(self.cron_repository_reference)
+            }) \
+            .add_service('cli.command:cron:register', 'logos_cli.cron.command.CronRegisterCommand', {
+                'executors': Reference('cron_executors'),
+                'repository': Reference(self.cron_repository_reference)
+            }) \
+            .add_service('cli.command:cron:stop', 'logos_cli.cron.command.CronStatusCommand', {
+                'repository': Reference(self.cron_repository_reference),
+                'status': 'stopped'
+            }) \
+            .add_service('cli.command:cron:remove', 'logos_cli.cron.command.CronStatusCommand', {
+                'repository': Reference(self.cron_repository_reference),
+                'status': 'removed'
+            }) \
+            .add_service('cli.command:cron:reactivate', 'logos_cli.cron.command.CronStatusCommand', {
+                'repository': Reference(self.cron_repository_reference),
+                'status': 'waiting'
+            }) \
+            .add_service('cron', 'logos_cli.cron.cron.Cron') \
+            .build()
