@@ -1,6 +1,6 @@
 [project]
 name = "logos-cli"
-version = "0.3.0"
+version = "0.4.0"
 description = "Generic CDI-based command-line interface engine: discovers and runs cli.command:* resources from any logos-cdi Application"
 readme = "README.md"
 requires-python = ">=3.14"
