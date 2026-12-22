@@ -51,7 +51,7 @@ def test_collect_copies_skills_from_logos_cdi(tmp_path, capsys, monkeypatch):
         dest = target / slug_dir.name / 'SKILL.md'
         assert dest.is_file(), slug_dir.name
         assert dest.read_text(encoding='utf-8') == (slug_dir / 'SKILL.md').read_text(encoding='utf-8')
-        assert f'logos_cdi:{slug_dir.name}: instalado em' in out
+        assert f'logos_cdi:{slug_dir.name} instalado em' in out
 
 
 def test_collect_copies_skills_from_project_modules(tmp_path, capsys, monkeypatch):
@@ -67,7 +67,7 @@ def test_collect_copies_skills_from_project_modules(tmp_path, capsys, monkeypatc
     dest = tmp_path / '.agents' / 'skills' / 'minha-skill' / 'SKILL.md'
     assert dest.is_file()
     assert dest.read_text(encoding='utf-8') == '# minha skill\n'
-    assert 'minha-skill: instalado em' in out
+    assert 'minha-skill instalado em' in out
 
 
 def test_collect_skips_existing_without_force(tmp_path, capsys, monkeypatch):
